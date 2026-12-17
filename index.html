@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d42e8">
+  <meta name="description" content="Dulawin — a bright little place to share ideas, photos and moments.">
+  <title>Dulawin — Share your world</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--ink:#211b35;--muted:#827d91;--line:#eeeaf5;--paper:#fbfaff;--white:#fff;--purple:#7048e8;--pink:#f06ba9;--cyan:#55c9d8;--orange:#ffb45e;--shadow:0 12px 40px rgba(49,31,91,.08)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,#fbfaff 0%,#f7f4ff 52%,#fff7fb 100%);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+    .topbar{height:72px;position:sticky;top:0;z-index:10;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(238,234,245,.9);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1200px)/2));gap:18px}
+    .brand{display:flex;align-items:center;gap:10px;font-family:Manrope,sans-serif;font-size:25px;font-weight:800;letter-spacing:-1.3px;color:var(--ink);white-space:nowrap}.brand-mark{width:37px;height:37px;border-radius:13px;background:linear-gradient(135deg,#6d42e8,#ed68ae 58%,#ffb45e);display:grid;place-items:center;color:white;font-size:20px;box-shadow:0 7px 18px #a57be64a}.brand span:last-child{background:linear-gradient(90deg,#7048e8,#e55fa9);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .top-search{max-width:410px;flex:1;position:relative}.top-search input{width:100%;height:42px;border:1px solid var(--line);border-radius:15px;background:#f8f6fc;padding:0 16px 0 42px;outline:none}.top-search input:focus{border-color:#b9a5f7;box-shadow:0 0 0 3px #7048e815}.search-icon{position:absolute;left:15px;top:11px;color:#9c96aa}.top-actions{display:flex;align-items:center;gap:10px}.avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7652ed,#e66cb2);color:white;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px #eee8fa}.icon-btn{border:0;background:#f5f1ff;color:#6d4ad4;width:40px;height:40px;border-radius:14px;font-size:19px}.page{max-width:1200px;margin:27px auto 90px;padding:0 20px;display:grid;grid-template-columns:218px minmax(0,620px) 260px;gap:24px;align-items:start}.panel{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.left-col,.right-col{position:sticky;top:92px}.profile-mini{padding:19px;text-align:center;overflow:hidden;position:relative}.profile-mini:before{content:"";position:absolute;top:0;left:0;right:0;height:62px;background:linear-gradient(110deg,#7048e8,#c56be2 55%,#ff9eae)}.profile-mini .avatar{position:relative;margin:22px auto 10px;width:62px;height:62px;font-size:21px;border:4px solid white}.profile-mini h3{margin:5px 0 2px;font-size:16px}.profile-mini p{margin:0;color:var(--muted);font-size:12px}.stats{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:17px;padding-top:14px}.stat b{display:block;font-size:16px}.stat span{font-size:11px;color:var(--muted)}.nav-list{padding:10px;margin-top:14px}.nav-item{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:13px;color:#696278;font-weight:700;font-size:14px;border:0;background:transparent;width:100%;text-align:left}.nav-item .nav-ico{font-size:19px;width:23px;text-align:center}.nav-item.active,.nav-item:hover{background:linear-gradient(90deg,#f1ecff,#fff0f7);color:#6d42d9}.note-card{padding:17px;margin-top:14px;background:linear-gradient(135deg,#f0ebff,#fff0f7);border:0}.note-card b{font-family:Manrope,sans-serif}.note-card p{margin:7px 0 0;color:#786d8c;font-size:12px;line-height:1.55}
+    .main-col{min-width:0}.welcome{border:0;padding:22px 24px;background:linear-gradient(115deg,#7048e8 0%,#a15add 48%,#eb6eaf 100%);color:white;position:relative;overflow:hidden;box-shadow:0 15px 35px #9865d833}.welcome:after{content:"✦";position:absolute;right:27px;top:-27px;font-size:145px;color:#ffffff20;transform:rotate(16deg)}.welcome h1{margin:0 0 5px;font:800 25px Manrope,sans-serif;letter-spacing:-.7px;position:relative;z-index:1}.welcome p{margin:0;color:#f5eaff;font-size:13px;position:relative;z-index:1}.welcome .spark{font-size:13px;margin-top:15px;display:inline-block;padding:6px 10px;background:#ffffff24;border:1px solid #ffffff35;border-radius:20px}
+    .stories{display:flex;gap:13px;overflow-x:auto;padding:17px 18px;margin-top:16px}.story{flex:0 0 62px;text-align:center;font-size:11px;color:#777087}.story-ring{width:58px;height:58px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#7048e8,#ef68ac,#ffbd69);margin:0 auto 6px}.story-ring>span{width:100%;height:100%;border:3px solid white;border-radius:50%;display:grid;place-items:center;background:#f3efff;font-size:21px}.story:first-child .story-ring{background:linear-gradient(135deg,#55c9d8,#7048e8)}.story:first-child .story-ring>span{background:#f0fdff;color:#6043d0}
+    .composer{padding:17px;margin-top:16px}.composer-head{display:flex;gap:11px;align-items:center}.composer-head .avatar{flex:0 0 40px}.composer textarea{width:100%;min-height:63px;resize:vertical;border:0;outline:0;padding:13px 0;color:var(--ink);font-size:15px}.composer textarea::placeholder{color:#aaa4b6}.composer-tools{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px;gap:10px}.tool-label{display:flex;align-items:center;gap:7px;color:#777087;font-size:12px;font-weight:700}.upload-label{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:11px;background:#f5f1ff;color:#7654d7;cursor:pointer}.upload-label input{display:none}.publish-btn{border:0;border-radius:12px;padding:10px 20px;background:linear-gradient(100deg,#7048e8,#dc65ad);color:white;font-weight:800;box-shadow:0 6px 15px #9c69e533}.publish-btn:disabled{opacity:.55;cursor:wait}.file-preview{margin-top:10px;max-height:220px;overflow:hidden;border-radius:13px;background:#f5f2fb}.file-preview img,.file-preview video{display:block;max-width:100%;max-height:220px;margin:auto}
+    .feed-head{display:flex;align-items:center;justify-content:space-between;margin:22px 3px 11px}.feed-head h2{font:800 19px Manrope;margin:0}.feed-tabs{display:flex;gap:5px;background:#f0edf7;padding:4px;border-radius:12px}.feed-tabs button{border:0;background:transparent;border-radius:9px;padding:7px 11px;color:#827b91;font-size:12px;font-weight:700}.feed-tabs button.active{background:white;color:#7048e8;box-shadow:0 2px 7px #33204b12}.post-card{padding:17px;margin-bottom:15px}.post-head{display:flex;align-items:center;gap:10px}.post-head .avatar{flex:0 0 41px}.post-author{min-width:0;flex:1}.post-author b{font-size:13px}.post-author small{display:block;color:#9992a7;font-size:11px;margin-top:3px}.more-btn{border:0;background:transparent;color:#9d96aa;font-size:21px}.post-text{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;color:#393348}.post-media{width:100%;max-height:470px;object-fit:contain;border-radius:14px;background:#f5f2fa;display:block}.post-actions{display:flex;align-items:center;gap:17px;padding:13px 0 8px;border-bottom:1px solid var(--line)}.action-btn{border:0;background:transparent;color:#817a90;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;padding:4px 0}.action-btn.liked{color:#e35494}.action-btn span{font-size:17px}.comments{padding-top:10px}.comment{display:flex;gap:8px;padding:6px 0;font-size:12px;line-height:1.5}.comment b{margin-right:4px;color:#58468b}.comment-box{display:flex;gap:8px;margin-top:8px}.comment-box input{min-width:0;flex:1;border:1px solid var(--line);background:#fbfaff;border-radius:20px;padding:9px 13px;font-size:12px;outline:none}.comment-box button{border:0;color:#7048e8;background:transparent;font-weight:800;font-size:12px}.empty-state{text-align:center;padding:38px 20px;color:#90899e}.empty-state .big{font-size:35px}.empty-state h3{color:#514966;margin:10px 0 4px}.empty-state p{font-size:13px;margin:0}
+    .right-card{padding:17px;margin-bottom:14px}.right-card h3{margin:0 0 13px;font:800 14px Manrope}.trend{display:flex;gap:10px;align-items:center;margin:11px 0}.trend-dot{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#f3edff;color:#8155df}.trend b{display:block;font-size:12px}.trend small{color:#9b94a8;font-size:10px}.community-banner{padding:17px;background:linear-gradient(140deg,#dff9fb,#f0eaff);border:0}.community-banner b{font:800 15px Manrope}.community-banner p{font-size:12px;color:#68617b;line-height:1.5}.community-banner a{font-size:12px;color:#7048e8;font-weight:800;text-decoration:none}
+    .auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 12% 20%,#e5dcff 0,transparent 34%),radial-gradient(circle at 90% 80%,#ffe0ec 0,transparent 34%),#f9f7ff}.auth-wrap{width:min(950px,100%);display:grid;grid-template-columns:1.02fr .98fr;background:white;border:1px solid #eee9f8;border-radius:28px;overflow:hidden;box-shadow:0 24px 80px #4b2d801b}.auth-art{padding:44px 38px;background:linear-gradient(145deg,#7048e8,#a55bdf 56%,#ee70ad);color:white;display:flex;flex-direction:column;justify-content:space-between;min-height:580px;position:relative;overflow:hidden}.auth-art:after{content:"✦";position:absolute;right:-30px;bottom:-125px;font-size:330px;color:#ffffff18}.auth-art .brand{color:white}.auth-art .brand span:last-child{color:white;background:none}.auth-art h1{font:800 clamp(30px,4vw,48px)/1.12 Manrope;margin:44px 0 14px;letter-spacing:-1.5px;position:relative;z-index:1}.auth-art p{line-height:1.7;color:#f5eaff;max-width:330px;position:relative;z-index:1}.art-foot{font-size:12px;color:#f2e8ff;position:relative;z-index:1}.auth-form-wrap{padding:43px 39px;display:flex;flex-direction:column;justify-content:center}.auth-form-wrap h2{font:800 25px Manrope;margin:0 0 7px}.auth-sub{font-size:13px;color:#8c859a;margin:0 0 23px}.auth-switch{display:flex;background:#f4f1fa;padding:4px;border-radius:12px;margin-bottom:20px}.auth-switch button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;color:#827b91;font-weight:800}.auth-switch button.active{background:white;color:#7048e8;box-shadow:0 2px 7px #31204912}.field{margin-bottom:13px}.field label{display:block;font-size:11px;font-weight:800;color:#625b72;margin:0 0 7px}.field input{width:100%;height:46px;border:1px solid #e8e3f0;border-radius:12px;padding:0 13px;outline:none}.field input:focus{border-color:#a78aef;box-shadow:0 0 0 3px #7048e814}.auth-submit{width:100%;border:0;border-radius:12px;padding:13px;color:white;background:linear-gradient(100deg,#7048e8,#de66ae);font-weight:800;margin-top:4px;box-shadow:0 8px 18px #9d6add30}.auth-message{margin-top:12px;font-size:12px;line-height:1.5;color:#776d88;min-height:18px}.auth-fine{font-size:10px;line-height:1.5;color:#aaa2b2;margin-top:15px}.mobile-nav{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:30;background:#261d3b;color:white;padding:12px 17px;border-radius:13px;box-shadow:var(--shadow);font-size:13px;max-width:90vw}.setup-warning{max-width:900px;margin:18px auto;padding:15px 18px;border:1px solid #f4d99b;background:#fff8e8;color:#74551c;border-radius:13px;font-size:13px;line-height:1.55}.setup-warning code{overflow-wrap:anywhere}.setup-warning a{color:#6241c6;font-weight:800}
+    @media(max-width:1000px){.page{grid-template-columns:190px minmax(0,1fr);max-width:850px}.right-col{display:none}}
+    @media(max-width:680px){.topbar{height:62px;padding:0 14px;gap:10px}.brand{font-size:22px}.brand-mark{width:33px;height:33px}.top-search{max-width:none}.top-search input{height:38px;font-size:12px;padding-left:35px}.search-icon{top:10px;left:12px}.top-actions .icon-btn{display:none}.top-actions .avatar{width:34px;height:34px}.page{display:block;margin:14px auto 88px;padding:0 12px}.left-col,.right-col{display:none}.welcome{padding:19px;border-radius:17px}.welcome h1{font-size:22px}.welcome p{font-size:12px;max-width:85%}.stories{padding:14px 13px;gap:10px}.story{flex-basis:57px}.story-ring{width:53px;height:53px}.composer{padding:14px}.post-card{padding:14px}.feed-head{margin-top:19px}.auth-wrap{display:block;border-radius:22px}.auth-art{min-height:205px;padding:23px 23px 20px}.auth-art h1{font-size:29px;margin:22px 0 7px}.auth-art p{font-size:12px;margin:0}.art-foot{display:none}.auth-form-wrap{padding:25px 23px 28px}.auth-form-wrap h2{font-size:22px}.mobile-nav{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;height:66px;padding:6px 14px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center;background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid var(--line)}.mobile-nav button{border:0;background:transparent;color:#91899e;font-size:10px;font-weight:700;display:grid;gap:3px;justify-items:center}.mobile-nav button span{font-size:21px}.mobile-nav button.active{color:#7048e8}.mobile-nav .create-nav span{width:38px;height:35px;border-radius:12px;background:linear-gradient(135deg,#7048e8,#e967ad);color:white;display:grid;place-items:center;font-size:24px}.file-preview img,.file-preview video{max-height:180px}}
+  </style>
+</head>
+<body>
+  <div id="setupWarning" class="setup-warning hidden"></div>
+
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-wrap">
+      <div class="auth-art">
+        <div class="brand"><span class="brand-mark">d</span><span>Dulawin</span></div>
+        <div>
+          <h1>Your world.<br>One little place.</h1>
+          <p>Share ideas, celebrate creativity and discover what people are making around you.</p>
+        </div>
+        <div class="art-foot">A community built around curiosity and creativity ✦</div>
+      </div>
+      <div class="auth-form-wrap">
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="auth-sub" id="authSubtitle">Sign in to continue to your community.</p>
+        <div class="auth-switch">
+          <button id="showLogin" class="active" type="button">Log in</button>
+          <button id="showSignup" type="button">Create account</button>
+        </div>
+        <form id="authForm">
+          <div class="field hidden" id="displayNameField"><label for="displayName">YOUR NAME</label><input id="displayName" maxlength="35" autocomplete="name" placeholder="e.g. Alex Morgan"></div>
+          <div class="field hidden" id="usernameField"><label for="username">USERNAME</label><input id="username" maxlength="20" autocomplete="username" placeholder="e.g. alex_m"></div>
+          <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+          <button class="auth-submit" id="authSubmit" type="submit">Log in to Dulawin</button>
+        </form>
+        <div class="auth-message" id="authMessage" role="status"></div>
+        <div class="auth-fine">Use a password you do not use on other websites. Do not share private details, passwords or your location in public posts.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">d</span><span>Dulawin</span></div>
+      <div class="top-search"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search posts or people..."></div>
+      <div class="top-actions"><button class="icon-btn" id="topCreate" title="Create post">＋</button><div class="avatar" id="topAvatar">D</div></div>
+    </header>
+
+    <main class="page">
+      <aside class="left-col">
+        <section class="panel profile-mini">
+          <div class="avatar" id="sideAvatar">D</div>
+          <h3 id="sideName">Dulawin Member</h3><p id="sideHandle">@member</p>
+          <div class="stats"><div class="stat"><b id="myPostCount">0</b><span>Posts</span></div><div class="stat"><b>✦</b><span>Explore</span></div></div>
+        </section>
+        <nav class="panel nav-list">
+          <button class="nav-item active" data-view="home"><span class="nav-ico">⌂</span>Home feed</button>
+          <button class="nav-item" data-view="explore"><span class="nav-ico">✧</span>Explore</button>
+          <button class="nav-item" data-view="profile"><span class="nav-ico">◎</span>My posts</button>
+          <button class="nav-item" id="logoutButton"><span class="nav-ico">↪</span>Log out</button>
+        </nav>
+        <div class="panel note-card"><b>Make something wonderful.</b><p>Good conversations start with curiosity. Share something you learned, made or enjoyed.</p></div>
+      </aside>
+
+      <section class="main-col">
+        <div class="panel welcome"><h1 id="welcomeTitle">A little space for big ideas.</h1><p>Find inspiration, share a moment and connect through creativity.</p><span class="spark">✦ Welcome to the Dulawin community</span></div>
+        <div class="panel stories" aria-label="Community topics">
+          <div class="story"><div class="story-ring"><span>＋</span></div><b>New here</b></div>
+          <div class="story"><div class="story-ring"><span>🎨</span></div><b>Creative</b></div>
+          <div class="story"><div class="story-ring"><span>🔬</span></div><b>Discover</b></div>
+          <div class="story"><div class="story-ring"><span>📷</span></div><b>Moments</b></div>
+          <div class="story"><div class="story-ring"><span>🌱</span></div><b>Ideas</b></div>
+        </div>
+        <section class="panel composer" id="composer">
+          <div class="composer-head"><div class="avatar" id="composerAvatar">D</div><div style="flex:1;min-width:0"><b id="composerName">Share something</b><textarea id="postText" maxlength="2000" placeholder="What's on your mind today?"></textarea></div></div>
+          <div id="filePreview" class="file-preview hidden"></div>
+          <div class="composer-tools"><label class="upload-label">▧ <span>Photo / video</span><input id="mediaInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label><span class="tool-label">✦ Keep it kind</span><button class="publish-btn" id="publishButton" type="button">Share post</button></div>
+        </section>
+        <div class="feed-head"><h2 id="feedTitle">Your feed</h2><div class="feed-tabs"><button id="latestTab" class="active" type="button">Latest</button><button id="myTab" type="button">Mine</button></div></div>
+        <div id="feed" aria-live="polite"><div class="panel empty-state"><div class="big">✦</div><h3>Loading your community</h3><p>Getting the latest posts...</p></div></div>
+      </section>
+
+      <aside class="right-col">
+        <section class="panel right-card"><h3>Little sparks ✨</h3>
+          <div class="trend"><div class="trend-dot">✎</div><div><b>Share a new idea</b><small>Start a conversation</small></div></div>
+          <div class="trend"><div class="trend-dot">▧</div><div><b>Show your creativity</b><small>Photos and videos welcome</small></div></div>
+          <div class="trend"><div class="trend-dot">♡</div><div><b>Be encouraging</b><small>Make the community kind</small></div></div>
+        </section>
+        <section class="panel community-banner"><b>Welcome to Dulawin!</b><p>This is an early community project. Share thoughtfully and only post media you have permission to share.</p><a href="#" id="safetyLink">Community guidelines →</a></section>
+      </aside>
+    </main>
+
+    <nav class="mobile-nav">
+      <button class="active" data-view="home"><span>⌂</span>Home</button>
+      <button data-view="explore"><span>✧</span>Explore</button>
+      <button class="create-nav" id="mobileCreate"><span>＋</span>Create</button>
+      <button data-view="profile"><span>◎</span>My posts</button>
+      <button id="mobileLogout"><span>↪</span>Log out</button>
+    </nav>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    // Paste your Supabase Project URL and anon/public key here.
+    // Never put a service_role or secret key in this file.
+    const SUPABASE_URL = "https://evzlrpdfcijelziforkz.supabase.co/rest/v1/";
+    const SUPABASE_ANON_KEY = "sb_publishable_p8K-zAEHFdD8KjDHnMFGQw_D8ruKTXX";
+
+    const $ = (id) => document.getElementById(id);
+    let supabaseClient = null;
+    let currentUser = null;
+    let currentProfile = null;
+    let authMode = "login";
+    let currentView = "home";
+    let allPosts = [];
+    let searchTerm = "";
+    let selectedFile = null;
+    let previewUrl = null;
+    let toastTimer = null;
+
+    function escapeHTML(value="") {
+      return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    }
+    function initials(name="Dulawin") {
+      return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase() || "D";
+    }
+    function showToast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>$("toast").classList.add("hidden"), 3200);
+    }
+    function setAuthMessage(message, isError=false) {
+      $("authMessage").textContent = message;
+      $("authMessage").style.color = isError ? "#c34670" : "#776d88";
+    }
+    function showAuth() {
+      $("appScreen").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+      setAuthMode("login");
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      $("showLogin").classList.toggle("active", !signup);
+      $("showSignup").classList.toggle("active", signup);
+      $("displayNameField").classList.toggle("hidden", !signup);
+      $("usernameField").classList.toggle("hidden", !signup);
+      $("authTitle").textContent = signup ? "Join the community" : "Welcome back";
+      $("authSubtitle").textContent = signup ? "Create your free Dulawin account." : "Sign in to continue to your community.";
+      $("authSubmit").textContent = signup ? "Create my account" : "Log in to Dulawin";
+      $("password").autocomplete = signup ? "new-password" : "current-password";
+      setAuthMessage("");
+    }
+    function setConfigWarning() {
+      const bad = !SUPABASE_URL.startsWith("https://") || SUPABASE_URL.includes("PASTE_") || SUPABASE_ANON_KEY.includes("PASTE_") || !SUPABASE_ANON_KEY;
+      if (bad) {
+        $("setupWarning").classList.remove("hidden");
+        $("setupWarning").innerHTML = "<b>One setup step remains:</b> connect your free Supabase project. Follow the included <b>README</b>, then replace the two configuration values near the bottom of <code>index.html</code>. Your app will not accept sign-ups until you do this.";
+      }
+      return !bad;
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (!supabaseClient) return setAuthMessage("Database is not connected yet. Complete the setup steps first.", true);
+      const email = $("email").value.trim().toLowerCase();
+      const password = $("password").value;
+      const button = $("authSubmit");
+      button.disabled = true;
+      button.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
+      try {
+        if (authMode === "signup") {
+          const displayName = $("displayName").value.trim();
+          const username = $("username").value.trim().toLowerCase().replace(/^@/, "");
+          if (displayName.length < 2) throw new Error("Please enter a name with at least 2 characters.");
+          if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("Username must be 3–20 characters: letters, numbers or underscores.");
+          if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+          const {data,error} = await supabaseClient.auth.signUp({email,password,options:{data:{username,display_name:displayName},emailRedirectTo:window.location.origin}});
+          if (error) throw error;
+          if (!data.session) {
+            setAuthMessage("Account request received. Check your email if confirmation is enabled. If no email arrives, review the Supabase email setup.");
+            setAuthMode("login");
+          } else {
+            currentUser = data.user;
+            await enterApp();
+          }
+        } else {
+          const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+          if (error) throw error;
+          currentUser = data.user;
+          await enterApp();
+        }
+      } catch (error) {
+        setAuthMessage(error.message || "Something went wrong. Please try again.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = authMode === "signup" ? "Create my account" : "Log in to Dulawin";
+      }
+    }
+
+    async function enterApp() {
+      const {data,error} = await supabaseClient.from("profiles").select("id,username,display_name").eq("id",currentUser.id).maybeSingle();
+      if (error) console.warn("Profile lookup:", error.message);
+      currentProfile = data || {id:currentUser.id,username:currentUser.user_metadata?.username || "member",display_name:currentUser.user_metadata?.display_name || "Dulawin Member"};
+      const name = currentProfile.display_name || "Dulawin Member";
+      ["topAvatar","sideAvatar","composerAvatar"].forEach(id=>$(id).textContent=initials(name));
+      $("sideName").textContent = name;
+      $("sideHandle").textContent = "@" + (currentProfile.username || "member");
+      $("composerName").textContent = name;
+      $("welcomeTitle").textContent = "Hello, " + name.split(" ")[0] + " ✦";
+      $("authScreen").classList.add("hidden");
+      $("appScreen").classList.remove("hidden");
+      await loadFeed();
+    }
+
+    async function loadFeed() {
+      $("feed").innerHTML = '<div class="panel empty-state"><div class="big">✦</div><h3>Loading posts</h3><p>Finding the latest from Dulawin...</p></div>';
+      let query = supabaseClient.from("posts").select("id,user_id,body,media_url,media_type,created_at").order("created_at",{ascending:false}).limit(60);
+      if (currentView === "profile") query = query.eq("user_id",currentUser.id);
+      const {data:posts,error} = await query;
+      if (error) {
+        $("feed").innerHTML = '<div class="panel empty-state"><div class="big">!</div><h3>Could not load posts</h3><p>'+escapeHTML(error.message)+'</p></div>';
+        return;
+      }
+      const ids = posts.map(p=>p.id);
+      const userIds = [...new Set(posts.map(p=>p.user_id))];
+      let profiles=[],likes=[],comments=[];
+      if (userIds.length) {
+        const result = await supabaseClient.from("profiles").select("id,username,display_name").in("id",userIds);
+        profiles = result.data || [];
+      }
+      if (ids.length) {
+        const [likeResult,commentResult] = await Promise.all([
+          supabaseClient.from("post_likes").select("post_id,user_id").in("post_id",ids),
+          supabaseClient.from("comments").select("id,post_id,user_id,body,created_at").in("post_id",ids).order("created_at",{ascending:true})
+        ]);
+        likes = likeResult.data || [];
+        comments = commentResult.data || [];
+        const commentUserIds = [...new Set(comments.map(c=>c.user_id).filter(id=>!userIds.includes(id)))];
+        if (commentUserIds.length) {
+          const extra = await supabaseClient.from("profiles").select("id,username,display_name").in("id",commentUserIds);
+          profiles = profiles.concat(extra.data || []);
+        }
+      }
+      const profileMap = Object.fromEntries(profiles.map(p=>[p.id,p]));
+      allPosts = posts.map(p=>({...p,author:profileMap[p.user_id] || {display_name:"Dulawin Member",username:"member"},likes:likes.filter(l=>l.post_id===p.id),comments:comments.filter(c=>c.post_id===p.id).map(c=>({...c,author:profileMap[c.user_id] || {display_name:"Member",username:"member"}}))}));
+      $("myPostCount").textContent = posts.filter(p=>p.user_id===currentUser.id).length;
+      renderFeed();
+    }
+
+    function timeAgo(value) {
+      const seconds = Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));
+      if (seconds < 60) return "just now";
+      if (seconds < 3600) return Math.floor(seconds/60)+"m ago";
+      if (seconds < 86400) return Math.floor(seconds/3600)+"h ago";
+      if (seconds < 604800) return Math.floor(seconds/86400)+"d ago";
+      return new Date(value).toLocaleDateString();
+    }
+    function renderFeed() {
+      let posts = [...allPosts];
+      if (currentView === "profile") posts = posts.filter(p=>p.user_id===currentUser.id);
+      if (searchTerm) posts = posts.filter(p=>(p.body||"").toLowerCase().includes(searchTerm) || (p.author.display_name||"").toLowerCase().includes(searchTerm) || (p.author.username||"").toLowerCase().includes(searchTerm));
+      $("feedTitle").textContent = currentView === "profile" ? "My posts" : currentView === "explore" ? "Explore Dulawin" : "Your feed";
+      $("feed").innerHTML = "";
+      if (!posts.length) {
+        const empty = document.createElement("div"); empty.className="panel empty-state";
+        empty.innerHTML = '<div class="big">✦</div><h3>'+(searchTerm?'No matches yet':'It is quiet here... for now')+'</h3><p>'+(searchTerm?'Try another search.':'Be the first to share something with the community.')+'</p>';
+        $("feed").appendChild(empty); return;
+      }
+      posts.forEach(post=>{
+        const liked = post.likes.some(l=>l.user_id===currentUser.id);
+        const card = document.createElement("article"); card.className="panel post-card";
+        const media = post.media_url ? (post.media_type === "video" ? `<video class="post-media" controls preload="metadata" playsinline src="${escapeHTML(post.media_url)}"></video>` : `<img class="post-media" loading="lazy" src="${escapeHTML(post.media_url)}" alt="Post attachment">`) : "";
+        const deleteButton = post.user_id===currentUser.id ? '<button class="more-btn" data-action="delete" data-id="'+post.id+'" aria-label="Delete post" title="Delete post">⌫</button>' : '<button class="more-btn" data-action="report" data-id="'+post.id+'" aria-label="Report post" title="Report post">⚑</button>';
+        const commentMarkup = post.comments.slice(-3).map(c=>`<div class="comment"><span>•</span><div><b>${escapeHTML(c.author.display_name || c.author.username)}</b>${escapeHTML(c.body)}</div></div>`).join("");
+        card.innerHTML = `
+          <div class="post-head"><div class="avatar">${escapeHTML(initials(post.author.display_name||"Member"))}</div><div class="post-author"><b>${escapeHTML(post.author.display_name||"Dulawin Member")}</b><small>@${escapeHTML(post.author.username||"member")} · ${timeAgo(post.created_at)}</small></div>${deleteButton}</div>
+          ${post.body ? `<div class="post-text">${escapeHTML(post.body)}</div>` : ""}
+          ${media}
+          <div class="post-actions"><button class="action-btn ${liked?'liked':''}" data-action="like" data-id="${post.id}"><span>${liked?'♥':'♡'}</span>${post.likes.length} ${post.likes.length===1?'Like':'Likes'}</button><button class="action-btn" data-action="focus-comment" data-id="${post.id}"><span>♧</span>${post.comments.length} Comments</button><span class="tool-label" style="margin-left:auto">✦</span></div>
+          <div class="comments">${commentMarkup}<form class="comment-box" data-post-id="${post.id}"><input name="comment" maxlength="500" placeholder="Write a kind comment..." required><button type="submit">Send</button></form></div>`;
+        $("feed").appendChild(card);
+      });
+    }
+
+    async function publishPost() {
+      const body = $("postText").value.trim();
+      const file = selectedFile;
+      if (!body && !file) return showToast("Write something or choose a photo/video first.");
+      if (body.length > 2000) return showToast("Your post is too long.");
+      const button = $("publishButton"); button.disabled = true; button.textContent = "Sharing...";
+      try {
+        let mediaUrl = null, mediaType = null;
+        if (file) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90);
+          const path = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+          const {data:uploaded,error:uploadError} = await supabaseClient.storage.from("dulawin-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+          if (uploadError) throw uploadError;
+          mediaUrl = supabaseClient.storage.from("dulawin-media").getPublicUrl(uploaded.path).data.publicUrl;
+          mediaType = file.type.startsWith("video/") ? "video" : "image";
+        }
+        const {error} = await supabaseClient.from("posts").insert({user_id:currentUser.id,body,media_url:mediaUrl,media_type:mediaType});
+        if (error) throw error;
+        $("postText").value = ""; clearSelectedFile(); currentView="home"; updateNavigation(); await loadFeed(); showToast("Your post is live ✦");
+      } catch (error) { showToast(error.message || "Could not share your post."); }
+      finally { button.disabled=false; button.textContent="Share post"; }
+    }
+    function clearSelectedFile() {
+      selectedFile = null; $("mediaInput").value=""; $("filePreview").innerHTML=""; $("filePreview").classList.add("hidden");
+      if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl=null;
+    }
+    async function toggleLike(postId) {
+      const existing = allPosts.find(p=>p.id===Number(postId))?.likes.find(l=>l.user_id===currentUser.id);
+      let result;
+      if (existing) result = await supabaseClient.from("post_likes").delete().eq("post_id",Number(postId)).eq("user_id",currentUser.id);
+      else result = await supabaseClient.from("post_likes").insert({post_id:Number(postId),user_id:currentUser.id});
+      if (result.error) showToast(result.error.message); else await loadFeed();
+    }
+    async function addComment(form) {
+      const postId = Number(form.dataset.postId);
+      const input = form.elements.comment;
+      const body = input.value.trim();
+      if (!body) return;
+      const button = form.querySelector("button"); button.disabled=true;
+      const {error} = await supabaseClient.from("comments").insert({post_id:postId,user_id:currentUser.id,body});
+      if (error) showToast(error.message); else await loadFeed();
+      button.disabled=false;
+    }
+    async function deletePost(postId) {
+      if (!confirm("Delete this post? This cannot be undone.")) return;
+      const {error} = await supabaseClient.from("posts").delete().eq("id",Number(postId)).eq("user_id",currentUser.id);
+      if (error) showToast(error.message); else { await loadFeed(); showToast("Post deleted."); }
+    }
+    async function reportPost(postId) {
+      const reason = prompt("Why are you reporting this post? Please keep it brief.");
+      if (!reason || !reason.trim()) return;
+      const {error} = await supabaseClient.from("reports").insert({post_id:Number(postId),reporter_id:currentUser.id,reason:reason.trim().slice(0,300)});
+      if (error) showToast(error.message); else showToast("Report sent for review. Thank you.");
+    }
+    function updateNavigation() {
+      document.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===currentView));
+      $("latestTab").classList.toggle("active",currentView!=="profile");
+      $("myTab").classList.toggle("active",currentView==="profile");
+    }
+    async function changeView(view) {
+      currentView=view; searchTerm=""; $("searchInput").value=""; updateNavigation(); await loadFeed(); window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function init() {
+      const configured = setConfigWarning();
+      if (configured && window.supabase?.createClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+        supabaseClient.auth.getSession().then(({data,error})=>{
+          if (error) { showAuth(); setAuthMessage(error.message,true); return; }
+          currentUser = data.session?.user || null;
+          if (currentUser) enterApp().catch(err=>{showAuth();setAuthMessage(err.message,true);});
+          else showAuth();
+        });
+      } else showAuth();
+
+      $("showLogin").addEventListener("click",()=>setAuthMode("login"));
+      $("showSignup").addEventListener("click",()=>setAuthMode("signup"));
+      $("authForm").addEventListener("submit",handleAuthSubmit);
+      $("publishButton").addEventListener("click",publishPost);
+      $("topCreate").addEventListener("click",()=>{$("composer").scrollIntoView({behavior:"smooth",block:"center"});$("postText").focus();});
+      $("mobileCreate").addEventListener("click",()=>{$("composer").scrollIntoView({behavior:"smooth",block:"center"});$("postText").focus();});
+      $("latestTab").addEventListener("click",()=>changeView("home"));
+      $("myTab").addEventListener("click",()=>changeView("profile"));
+      document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>changeView(button.dataset.view)));
+      $("logoutButton").addEventListener("click",logout);
+      $("mobileLogout").addEventListener("click",logout);
+      $("searchInput").addEventListener("input",event=>{searchTerm=event.target.value.trim().toLowerCase();renderFeed();});
+      $("mediaInput").addEventListener("change",event=>{
+        const file=event.target.files?.[0]; if(!file) return;
+        const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+        if(!allowed.includes(file.type)){showToast("Choose a JPG, PNG, WEBP, GIF, MP4, WEBM or MOV file.");event.target.value="";return;}
+        if(file.size>20*1024*1024){showToast("Please choose a file smaller than 20 MB.");event.target.value="";return;}
+        clearSelectedFile(); selectedFile=file; previewUrl=URL.createObjectURL(file);
+        $("filePreview").classList.remove("hidden");
+        $("filePreview").innerHTML=file.type.startsWith("video/")?`<video controls playsinline src="${previewUrl}"></video>`:`<img src="${previewUrl}" alt="Selected upload preview">`;
+      });
+      $("feed").addEventListener("click",event=>{
+        const button=event.target.closest("[data-action]"); if(!button)return;
+        const {action,id}=button.dataset;
+        if(action==="like") toggleLike(id);
+        if(action==="delete") deletePost(id);
+        if(action==="report") reportPost(id);
+        if(action==="focus-comment") button.closest(".post-card")?.querySelector(".comment-box input")?.focus();
+      });
+      $("feed").addEventListener("submit",event=>{if(event.target.matches(".comment-box")){event.preventDefault();addComment(event.target);}});
+      $("safetyLink").addEventListener("click",event=>{event.preventDefault();alert("Dulawin community guidelines\n\n• Be respectful and kind.\n• Share only content you own or have permission to post.\n• Do not post passwords, private contact details, school schedules or live location.\n• Do not upload private images of other people.\n• Report content that seems unsafe or inappropriate.\n\nThis is an early project: reports are stored for the site owner, but there is not yet a staffed moderation team. Do not open public registration until moderation and privacy processes are ready.");});
+    }
+    async function logout() {
+      if (!supabaseClient) return;
+      const {error}=await supabaseClient.auth.signOut();
+      if(error) return showToast(error.message);
+      currentUser=null;currentProfile=null;allPosts=[];showAuth();showToast("You are logged out.");
+    }
+    document.addEventListener("DOMContentLoaded",init);
+  </script>
+</body>
+</html>
